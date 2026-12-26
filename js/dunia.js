@@ -522,7 +522,7 @@
 
   function init() {
     wrap = $('duniaWrap'); svg = $('dunia'); if (!svg || !A || !WK) return;
-    svg.innerHTML = `<defs id="dDefs"></defs>${latar()}<g id="dMotor"></g><g id="dKucing"></g><g id="dBelakang"></g><g id="dBar">${barDepan()}</g><g id="dDuduk"></g><g id="dAktor"></g>`;
+    svg.innerHTML = `<defs id="dDefs" aria-hidden="true"></defs><g aria-hidden="true">${latar()}</g><g id="dMotor"></g><g id="dKucing"></g><g id="dBelakang"></g><g id="dBar">${barDepan()}</g><g id="dDuduk"></g><g id="dAktor"></g>`;
     defsEl = $('dDefs'); motorEl = $('dMotor'); kucingEl = $('dKucing'); belakangEl = $('dBelakang'); dudukEl = $('dDuduk'); aktorEl = $('dAktor');
     aturWaktu(); setInterval(aturWaktu, 30000);
     lepasNPC(); pasangAku(); ukur(); kamera(0, true); pasangInput();

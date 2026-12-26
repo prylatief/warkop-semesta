@@ -155,6 +155,7 @@
     $('btnMejaku').hidden = !list.length;
     if (!list.length) { S.mine = []; return; }
     try { S.mine = await API.status(list.map((x) => x.token)); } catch (e) { S.mine = []; }
+    $('btnMejaku').hidden = !S.mine.length;
     const t = tokenAktif();
     if (t && S.voting && S.voting.ada) { try { S.voting = await API.voting(t); } catch (e) {} }
   }
