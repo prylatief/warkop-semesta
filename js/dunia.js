@@ -358,8 +358,8 @@
   function jepit(cx, cy) {
     return [vw >= W ? W / 2 : clamp(cx, vw / 2, W - vw / 2), vh >= GH ? GH / 2 : clamp(cy, vh / 2, GH - vh / 2)];
   }
-  function aturZoom(z) { zoomMau = clamp(z, ZMIN, ZMAX); }
-  function tombolIkut() { const b = $('btnIkut'); if (b) b.hidden = !bebas; }
+  function aturZoom(z) { zoomMau = clamp(z, ZMIN, ZMAX); if (typeof tutupHint === 'function') tutupHint(); }
+  function tombolIkut() { const b = $('btnIkut'); if (b) b.hidden = !bebas; if (bebas && typeof tutupHint === 'function') tutupHint(); }
   function lepasBebas() { if (bebas) { bebas = null; tombolIkut(); } }
   function kamera(dt, paksa) {
     zoom += (zoomMau - zoom) * (paksa || seret ? 1 : 1 - Math.pow(0.0004, dt));
@@ -389,9 +389,9 @@
     return 2;
   }
   let hint = true;
+  function tutupHint() { if (hint) { hint = false; const h = $('duniaHint'); if (h) h.hidden = true; } }
   function jalanKe(x, f) {
-    lepasBebas(); rencana(aku, x, f); kirimGerak();
-    if (hint) { hint = false; const h = $('duniaHint'); if (h) h.hidden = true; }
+    lepasBebas(); rencana(aku, x, f); kirimGerak(); tutupHint();
   }
   function pasangInput() {
     let down = null; const jari = new Map(); let cubit = null;
