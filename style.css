@@ -14,8 +14,7 @@ button{font:inherit;cursor:pointer}
 h1,h2,h3{line-height:1.08;margin:0}
 .hero,main,footer{max-width:560px;margin:0 auto}
 .hero{position:relative;padding:0 0 20px;background:var(--kayu)}
-.hero img{width:100%;height:auto;aspect-ratio:6/5;object-fit:cover}
-.sign{margin:-38px 16px 0;position:relative;background:var(--hijau);border:4px solid var(--ink);outline:3px solid #8FD3A6;outline-offset:-10px;border-radius:14px;padding:16px 18px 14px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.sign{margin:14px 16px 0;position:relative;background:var(--hijau);border:4px solid var(--ink);outline:3px solid #8FD3A6;outline-offset:-10px;border-radius:14px;padding:16px 18px 14px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
 .sign h1{font-size:clamp(32px,9vw,46px);font-weight:900;color:#fff;letter-spacing:.5px}
 .sign .sub{margin:6px 0 0;color:var(--kuning);font-weight:800;font-size:15px}
 .lead{margin:16px 20px 0;font-size:17px;font-weight:600;text-align:center}
@@ -154,3 +153,34 @@ footer .kecil{font-weight:500;font-size:14px;max-width:420px;margin:6px auto 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--krem);padding:12px 18px;border-radius:14px;font-weight:700;z-index:40;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (min-width:600px){body{background:#24160D}main h2{font-size:32px}}
+
+/* dunia 2D */
+.dunia-wrap{position:relative;height:min(64vh,560px);min-height:360px;background:#0E1430;overflow:hidden;border-bottom:4px solid var(--ink);touch-action:manipulation}
+.dunia-wrap.penuh{position:fixed;inset:0;height:100%;height:100dvh;z-index:15;border:0;max-width:none}
+#dunia{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#dunia:focus-visible{outline:3px solid var(--kuning);outline-offset:-3px}
+.dunia-atas{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.pill{background:rgba(43,29,20,.82);color:var(--krem);border:2px solid var(--ink);border-radius:20px;padding:4px 12px;font-weight:800;font-size:13px}
+.pill.tombol{margin-left:auto;pointer-events:auto;min-height:36px;cursor:pointer;background:var(--krem);color:var(--ink)}
+.dunia-hint{position:absolute;left:50%;top:52px;transform:translateX(-50%);margin:0;background:rgba(255,248,236,.94);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:700;font-size:14px;text-align:center;width:max-content;max-width:88%;pointer-events:none}
+.dunia-kontrol{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.dunia-kontrol button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:rgba(255,248,236,.92);color:var(--ink);display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);touch-action:none}
+.dunia-kontrol button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.dunia-kontrol svg{width:28px;height:28px}
+.naikturun{display:flex;gap:8px}
+.naikturun button{width:50px;height:50px}
+.zona-chip{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--kayu);border-bottom:2px solid rgba(0,0,0,.25)}
+.zona-chip button{flex:none;min-height:40px;border:2px solid var(--ink);border-radius:20px;background:var(--krem);color:var(--ink);font-weight:800;font-size:14px;padding:4px 14px}
+.zona-chip button:active{background:var(--kuning)}
+.dunia .bintang,.dunia .bulan,.dunia .matahari,.dunia .jendela,.dunia .glow{visibility:hidden}
+.dunia.malam .bintang,.dunia.malam .bulan,.dunia.subuh .bintang{visibility:visible}
+.dunia.siang .matahari,.dunia.senja .matahari{visibility:visible}
+.dunia.malam .jendela,.dunia.subuh .jendela,.dunia.senja .jendela{visibility:visible}
+.dunia.malam .glow,.dunia.subuh .glow,.dunia.senja .glow{visibility:visible}
+.dunia.malam .jendela-siang,.dunia.subuh .jendela-siang{visibility:hidden}
+.dunia .gelap{opacity:0}.dunia.malam .gelap{opacity:.42}.dunia.subuh .gelap{opacity:.25}.dunia.senja .gelap{opacity:.1}
+.dunia .redup{opacity:0}.dunia.malam .redup{opacity:.16}
+.dunia .uap{animation:uap 3s ease-in-out infinite}
+@keyframes uap{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-40px);opacity:.4}}
+.dunia .aku .label rect{fill:var(--kuning)}
+@media (prefers-reduced-motion:reduce){.dunia .uap{animation:none}}

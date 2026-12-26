@@ -144,6 +144,7 @@
       S.peta = peta; S.opsi = peta.opsi; S.voting = voting;
       await muatMine();
       renderPeta(); renderVoting();
+      document.dispatchEvent(new CustomEvent('ws:data'));
     } catch (e) {
       $('zona').innerHTML = `<div class="kosongan">${e.message === 'backend_belum_disetel' ? 'Warkop lagi disiapin. Balik lagi sebentar ya.' : 'Peta warkop belum kebuka. Coba muat ulang halaman ini.'}</div>`;
       $('voteBox').innerHTML = ''; $('hitung').textContent = 'buka 24 jam';
@@ -431,6 +432,8 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'fUser') { e.preventDefault(); lanjut1(); } });
 
+  window.WS_APP = { S, saring, keOpsiAsep, detailMeja, mulaiKlaim, bukaMejaku, minumLabel, toast, DASAR,
+    acakAvatar: () => { const keep = S.draft; S.draft = { avatar: {} }; acak(); const a = S.draft.avatar; S.draft = keep; return a; } };
   muat();
   setInterval(() => { if (!document.hidden && $('lembar').hidden) muat(); }, Math.max(10, C.refreshDetik || 30) * 1000);
 }

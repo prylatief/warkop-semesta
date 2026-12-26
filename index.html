@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warkop Semesta</title>
-<meta name="description" content="Warung kopi milik kita bersama. Ambil nomor meja, komen kodenya di Instagram, rakit karakter kamu, dan ikut voting kejadian berikutnya.">
+<meta name="description" content="Warung kopi milik kita bersama, bisa dijelajahi. Ambil nomor meja, komen kodenya di Instagram, rakit karakter kamu, dan ikut voting kejadian berikutnya.">
 <meta name="theme-color" content="#3B2416">
 <meta property="og:title" content="Warkop Semesta">
 <meta property="og:description" content="Ambil mejamu. Komen kodenya. Mejamu nyala di peta warkop.">
@@ -16,15 +16,29 @@
 </head>
 <body>
 <header class="hero">
-  <picture>
-    <source srcset="img/warkop.webp" type="image/webp">
-    <img src="img/warkop.jpg" alt="Interior Warkop Semesta: papan menu, papan bon, Kucing Semesta tidur di etalase gorengan, mesin espresso tua tahun 1987" width="720" height="600">
-  </picture>
+  <div class="dunia-wrap" id="duniaWrap">
+    <svg id="dunia" class="dunia malam" tabindex="0" role="application" aria-label="Warkop Semesta 2D. Ketuk lantai buat jalan, ketuk meja buat lihat siapa yang duduk." xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="dunia-atas">
+      <span class="pill" id="jamWIB">Warkop Semesta</span>
+      <span class="pill" id="onlineN">Mode sendiri</span>
+      <button class="pill tombol" id="btnPenuh" type="button">Layar penuh</button>
+    </div>
+    <p class="dunia-hint" id="duniaHint">Ketuk lantai buat jalan. Ketuk meja atau orang buat nyapa.</p>
+    <div class="dunia-kontrol">
+      <button type="button" data-gerak="kiri" aria-label="Jalan ke kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="naikturun">
+        <button type="button" data-gerak="naik" aria-label="Naik satu lantai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15 L12 8 L19 15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" data-gerak="turun" aria-label="Turun satu lantai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 16 L19 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button type="button" data-gerak="kanan" aria-label="Jalan ke kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <div class="zona-chip" id="zonaChip" aria-label="Pindah ke zona"></div>
   <div class="sign">
     <h1>Warkop Semesta</h1>
     <p class="sub">Buka 24 jam · <span id="hitung">memuat meja…</span></p>
   </div>
-  <p class="lead">Ambil nomor meja, komen kodenya di Instagram, dan mejamu nyala di peta ini.</p>
+  <p class="lead">Jalan-jalan di warkop, ambil nomor meja, komen kodenya di Instagram, dan karaktermu duduk di sini.</p>
   <div class="cta">
     <button class="btn kuning" id="btnAmbil" type="button">Ambil meja</button>
     <button class="btn kayu" id="btnMejaku" type="button" hidden>Mejaku</button>
@@ -86,7 +100,9 @@
 <script src="js/config.js"></script>
 <script src="js/asep.js"></script>
 <script src="js/cast.browser.js"></script>
+<script src="js/world.browser.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
+<script src="js/dunia.js"></script>
 </body>
 </html>
