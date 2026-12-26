@@ -23,7 +23,12 @@
       <span class="pill" id="onlineN">Mode sendiri</span>
       <button class="pill tombol" id="btnPenuh" type="button">Layar penuh</button>
     </div>
-    <p class="dunia-hint" id="duniaHint">Ketuk lantai buat jalan. Ketuk meja atau orang buat nyapa.</p>
+    <p class="dunia-hint" id="duniaHint">Ketuk lantai buat jalan. Geser buat lihat-lihat, tombol + dan − buat zoom.</p>
+    <div class="dunia-zoom">
+      <button type="button" data-zoom="masuk" aria-label="Perbesar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 V19 M5 12 H19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
+      <button type="button" data-zoom="keluar" aria-label="Perkecil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 H19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <button class="pill tombol dunia-ikut" id="btnIkut" type="button" hidden>Ikuti aku</button>
     <div class="dunia-kontrol">
       <button type="button" data-gerak="kiri" aria-label="Jalan ke kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="naikturun">

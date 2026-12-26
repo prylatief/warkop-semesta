@@ -348,15 +348,32 @@
     return true;
   }
 
-  /* ---------- kamera ---------- */
-  const kam = { x: 5200, y: FY[0] };
-  let vw = 1500;
-  function ukur() { const r = svg.getBoundingClientRect(); vw = VIEW_H * (r.width / Math.max(1, r.height)); }
+  /* ---------- kamera ----------
+     Ikut karakter (pan halus + lihat ke depan arah jalan), bisa digeser bebas
+     (seret), dan bisa di-zoom (cubit, Ctrl/trackpad + scroll, tombol +/-). */
+  const ZMIN = 0.65, ZMAX = 1.9;
+  const kam = { x: 5200, y: FY[0] - VIEW_H * 0.34 };
+  let vw = 1500, vh = VIEW_H, asp = 0.6, zoom = 1, zoomMau = 1, depan = 0, bebas = null, seret = false;
+  function ukur() { const r = svg.getBoundingClientRect(); asp = r.width / Math.max(1, r.height); vh = VIEW_H / zoom; vw = vh * asp; }
+  function jepit(cx, cy) {
+    return [vw >= W ? W / 2 : clamp(cx, vw / 2, W - vw / 2), vh >= GH ? GH / 2 : clamp(cy, vh / 2, GH - vh / 2)];
+  }
+  function aturZoom(z) { zoomMau = clamp(z, ZMIN, ZMAX); }
+  function tombolIkut() { const b = $('btnIkut'); if (b) b.hidden = !bebas; }
+  function lepasBebas() { if (bebas) { bebas = null; tombolIkut(); } }
   function kamera(dt, paksa) {
-    const tx = clamp(aku.x, vw / 2, W - vw / 2), ty = clamp(aku.y - VIEW_H * 0.84, 0, GH - VIEW_H);
-    const k = paksa ? 1 : 1 - Math.pow(0.002, dt);
+    zoom += (zoomMau - zoom) * (paksa || seret ? 1 : 1 - Math.pow(0.0004, dt));
+    vh = VIEW_H / zoom; vw = vh * asp;
+    let tx, ty;
+    if (bebas) { [bebas.x, bebas.y] = jepit(bebas.x, bebas.y); tx = bebas.x; ty = bebas.y; }
+    else {
+      const w = aku.path[0], arah = w && Math.abs(w.x - aku.x) > 40 ? Math.sign(w.x - aku.x) : 0;
+      depan += (arah * vw * 0.16 - depan) * (paksa ? 1 : 1 - Math.pow(0.08, dt));
+      [tx, ty] = jepit(aku.x + depan, aku.y - vh * 0.34);
+    }
+    const k = paksa || seret ? 1 : 1 - Math.pow(0.002, dt);
     kam.x += (tx - kam.x) * k; kam.y += (ty - kam.y) * k;
-    svg.setAttribute('viewBox', `${n(kam.x - vw / 2)} ${n(kam.y)} ${n(vw)} ${VIEW_H}`);
+    svg.setAttribute('viewBox', `${n(kam.x - vw / 2)} ${n(kam.y - vh / 2)} ${n(vw)} ${n(vh)}`);
   }
 
   /* ---------- input ---------- */
@@ -373,23 +390,58 @@
   }
   let hint = true;
   function jalanKe(x, f) {
-    rencana(aku, x, f); kirimGerak();
+    lepasBebas(); rencana(aku, x, f); kirimGerak();
     if (hint) { hint = false; const h = $('duniaHint'); if (h) h.hidden = true; }
   }
   function pasangInput() {
-    let down = null;
-    svg.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+    let down = null; const jari = new Map(); let cubit = null;
+    const skala = () => vw / Math.max(1, svg.getBoundingClientRect().width);
+    svg.addEventListener('pointerdown', (e) => {
+      jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (jari.size === 2) {
+        const [a, b] = [...jari.values()]; cubit = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: zoomMau }; down = null; return;
+      }
+      down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: e.target, geser: false };
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!jari.has(e.pointerId)) return;
+      jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (cubit && jari.size >= 2) {
+        const [a, b] = [...jari.values()]; aturZoom(cubit.z * Math.hypot(a.x - b.x, a.y - b.y) / cubit.d); seret = true; return;
+      }
+      if (!down) return;
+      if (!down.geser && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) {
+        down.geser = true; if (!bebas) { bebas = { x: kam.x, y: kam.y }; tombolIkut(); }
+        try { svg.setPointerCapture(e.pointerId); } catch (er) {}
+      }
+      if (down.geser) {
+        const s = skala(); bebas.x -= (e.clientX - down.lx) * s; bebas.y -= (e.clientY - down.ly) * s; seret = true;
+      }
+      down.lx = e.clientX; down.ly = e.clientY;
+    });
+    const selesai = (e) => { jari.delete(e.pointerId); if (jari.size < 2) cubit = null; if (!jari.size) seret = false; };
+    svg.addEventListener('pointercancel', (e) => { selesai(e); down = null; });
     svg.addEventListener('pointerup', (e) => {
-      if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
-      if (moved > 14) return;
-      const app = window.WS_APP;
-      const mj = e.target.closest && e.target.closest('[data-meja]');
+      selesai(e);
+      if (!down) return; const d = down; down = null;
+      if (d.geser) return;
+      const app = window.WS_APP, tg = d.t;
+      const mj = tg.closest && tg.closest('[data-meja]');
       if (mj && app && app.S.peta) return app.detailMeja(parseInt(mj.dataset.meja, 10));
-      const np = e.target.closest && e.target.closest('[data-npc]');
+      const np = tg.closest && tg.closest('[data-npc]');
       if (np) { const id = np.dataset.npc, L = KATA[id] || ['...']; const t = L[Math.floor(Math.random() * L.length)]; if (id === 'kucing') return gelembungKucing(modeKucing === 'tidur' ? 'Zzz...' : t); return gelembung(NPC[id], t, 3.2); }
       const p = keDunia(e); if (!p) return;
       jalanKe(p.x, lantaiDari(p));
     });
+    svg.addEventListener('wheel', (e) => {
+      const penuh = wrap.classList.contains('penuh');
+      if (e.ctrlKey || (penuh && Math.abs(e.deltaY) >= Math.abs(e.deltaX))) { e.preventDefault(); aturZoom(zoomMau * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); return; }
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault(); if (!bebas) { bebas = { x: kam.x, y: kam.y }; tombolIkut(); } bebas.x += e.deltaX * skala();
+      }
+    }, { passive: false });
+    for (const b of document.querySelectorAll('[data-zoom]')) b.addEventListener('click', () => aturZoom(zoomMau * (b.dataset.zoom === 'masuk' ? 1.25 : 0.8)));
+    $('btnIkut').addEventListener('click', () => { lepasBebas(); });
     const hold = (dir) => () => { jalanKe(dir > 0 ? FX[aku.f][1] : FX[aku.f][0], aku.f); };
     const stop = () => { if (aku.path.length && aku.path.every((w) => w.f == null)) { aku.path = [{ x: aku.x, y: aku.y }]; kirimGerak(); } };
     for (const b of document.querySelectorAll('[data-gerak]')) {
@@ -406,6 +458,7 @@
       if (!wrap.classList.contains('penuh') && document.activeElement !== svg) return;
       if (e.key === 'ArrowLeft') jalanKe(aku.x - 700, aku.f); else if (e.key === 'ArrowRight') jalanKe(aku.x + 700, aku.f);
       else if (e.key === 'ArrowUp') jalanKe(aku.x, aku.f + 1); else if (e.key === 'ArrowDown') jalanKe(aku.x, aku.f - 1);
+      else if (e.key === '+' || e.key === '=') aturZoom(zoomMau * 1.25); else if (e.key === '-' || e.key === '_') aturZoom(zoomMau * 0.8);
       else return; e.preventDefault();
     });
     $('btnPenuh').addEventListener('click', () => {
