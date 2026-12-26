@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warkop Semesta</title>
+<meta name="description" content="Warung kopi milik kita bersama. Ambil nomor meja, komen kodenya di Instagram, rakit karakter kamu, dan ikut voting kejadian berikutnya.">
+<meta name="theme-color" content="#3B2416">
+<meta property="og:title" content="Warkop Semesta">
+<meta property="og:description" content="Ambil mejamu. Komen kodenya. Mejamu nyala di peta warkop.">
+<meta property="og:image" content="img/warkop.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <picture>
+    <source srcset="img/warkop.webp" type="image/webp">
+    <img src="img/warkop.jpg" alt="Interior Warkop Semesta: papan menu, papan bon, Kucing Semesta tidur di etalase gorengan, mesin espresso tua tahun 1987" width="720" height="600">
+  </picture>
+  <div class="sign">
+    <h1>Warkop Semesta</h1>
+    <p class="sub">Buka 24 jam · <span id="hitung">memuat meja…</span></p>
+  </div>
+  <p class="lead">Ambil nomor meja, komen kodenya di Instagram, dan mejamu nyala di peta ini.</p>
+  <div class="cta">
+    <button class="btn kuning" id="btnAmbil" type="button">Ambil meja</button>
+    <button class="btn kayu" id="btnMejaku" type="button" hidden>Mejaku</button>
+  </div>
+</header>
+
+<main>
+  <section id="peta" aria-labelledby="hPeta">
+    <div class="judul">
+      <h2 id="hPeta">Peta warkop</h2>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot kosong"></i>Kosong</span>
+        <span><i class="dot menunggu"></i>Lagi diklaim</span>
+        <span><i class="dot aktif"></i>Ada orangnya</span>
+      </div>
+    </div>
+    <p class="hint">Ketuk meja buat lihat siapa yang duduk, atau ambil meja yang kosong.</p>
+    <div id="zona"><p class="muat">Lagi nyiapin meja…</p></div>
+  </section>
+
+  <section id="voting" aria-labelledby="hVote">
+    <h2 id="hVote">Voting kejadian besok</h2>
+    <div id="voteBox"><p class="muat">Memuat voting…</p></div>
+  </section>
+
+  <section id="papan" aria-labelledby="hPapan">
+    <h2 id="hPapan">Papan pelanggan tetap</h2>
+    <ol id="papanList" class="papan"></ol>
+  </section>
+
+  <section id="cara" aria-labelledby="hCara">
+    <h2 id="hCara">Cara dapat meja</h2>
+    <ol class="langkah">
+      <li><b>Pilih meja</b> yang masih kosong, ketik username Instagram kamu, pilih minuman favorit.</li>
+      <li><b>Rakit karakter</b> kamu. Dia yang bakal duduk di meja itu.</li>
+      <li><b>Komen kodenya</b> (contoh MEJA-7K2) di postingan Warkop Semesta pakai akun yang sama.</li>
+      <li><b>Mejamu nyala</b> begitu kodenya dicek. Yang kodenya duluan dicek yang dapat mejanya.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>Warkop Semesta · warung kopi milik kita bersama</p>
+  <p class="kecil">Yang disimpan cuma username Instagram, nomor meja, minuman, dan karakter kamu. Username baru tampil setelah kodenya dicek.</p>
+</footer>
+
+<!-- lembar bawah (dipakai semua dialog) -->
+<div class="tirai" id="tirai" hidden></div>
+<section class="lembar" id="lembar" role="dialog" aria-modal="true" aria-labelledby="lembarJudul" hidden>
+  <div class="lembar-kepala">
+    <h3 id="lembarJudul"></h3>
+    <button class="tutup" id="lembarTutup" type="button" aria-label="Tutup">×</button>
+  </div>
+  <div class="lembar-isi" id="lembarIsi"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/asep.js"></script>
+<script src="js/cast.browser.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
