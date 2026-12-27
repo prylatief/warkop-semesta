@@ -215,6 +215,8 @@
   /* ---------- detail meja ---------- */
   function detailMeja(no) {
     const m = S.peta.meja.find((x) => x.no === no); if (!m) return;
+    // meja kosong: langsung ke langkah ambil meja (username udah diisi dari sambutan)
+    if (m.status === 'kosong') return mulaiKlaim(no);
     let h = '';
     if (m.status === 'aktif') {
       const punyaku = S.mine.find((k) => k.meja === no && k.status === 'aktif');
@@ -239,7 +241,7 @@
     const bisa = mejaBisa();
     if (!bisa.length) { buka('Meja penuh', '<p>Semua meja udah ada orangnya. Tunggu warkopnya renovasi nambah meja ya.</p>'); return; }
     const pilih = bisa.find((m) => m.no === no) || bisa.find((m) => m.status === 'kosong') || bisa[0];
-    S.draft = { mode: 'klaim', langkah: 1, meja: pilih.no, username: '', minuman: '', avatar: saring(Object.assign({}, DASAR)), tab: 'head' };
+    S.draft = { mode: 'klaim', langkah: 1, meja: pilih.no, username: (window.WS_NAMA && window.WS_NAMA.get()) || '', minuman: '', avatar: saring(Object.assign({}, DASAR)), tab: 'head' };
     langkah1();
   }
   function tabLangkah(n, total) { return `<div class="langkah-tab" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; }
@@ -331,6 +333,7 @@
       const r = await API.klaim(d.meja, d.username, d.minuman, d.avatar);
       if (!r.ok) { const e = $('err2'); e.textContent = pesan(r.error); e.hidden = false; btn.disabled = false; btn.textContent = 'Ambil kodenya'; return; }
       const list = bacaKlaim(); list.push({ token: r.token, kode: r.kode, meja: r.meja, username: r.username, t: Date.now() }); simpanKlaim(list);
+      if (window.WS_NAMA) window.WS_NAMA.set(r.username);
       d.langkah = 3; tiket(r);
       muat();
     } catch (e) {

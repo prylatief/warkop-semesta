@@ -37,7 +37,7 @@
   const diL = (i, j, z) => `matrix(0.894,0.447,-0.894,0.447,${n(X(i, j))},${n(Y(i, j, z))})`;
 
   const LANTAI = [
-    { i0: -0.5, i1: 30.5, j0: -0.6, j1: 11.8, z: 0 },
+    { i0: -9.6, i1: 30.5, j0: -0.6, j1: 13.6, z: 0 },
     { i0: 0, i1: BI, j0: 0, j1: BJ, z: ZL },
     { i0: 0, i1: BI, j0: 0, j1: BJ, z: ZL * 2 },
   ];
@@ -48,7 +48,7 @@
   ];
   const ZONA = [
     ['Parkiran', 22.5, 9.3, 0], ['Teras', 14.6, 5.0, 0], ['Meja Panjang', 8.5, 3.6, 0], ['Etalase', 6.6, 6.35, 0],
-    ['Bar', 3.75, 2.8, 0], ['Dapur', 3.7, 0.7, 0], ['Panggung', 8.6, 2.6, 1], ['Rooftop', 7.0, 3.0, 2],
+    ['Bar', 3.75, 2.8, 0], ['Dapur', 3.7, 0.7, 0], ['Panggung', 8.6, 2.6, 1], ['Rooftop', 7.0, 3.0, 2], ['Toko sebelah', -4.4, 4.8, 0], ['Martabak', 8.0, 12.1, 0],
   ];
   function kursi(no) {
     if (no <= 16) {
@@ -65,8 +65,13 @@
   }
   function slotMotor(no) { const r = Math.floor((no - 1) / 10), c = (no - 1) % 10; return { i: 17.8 + c * 1.07, j: 0.9 + r * 1.95 }; }
   const HALANG = [
-    [[-0.5, 14, -0.6, 0], [-0.5, 0, 0, 9], [0, 1.5, 0, 2.4], [2.3, 3.0, 0.5, 5.3], [4.45, 13.65, 1.55, 3.0], [4.45, 13.65, 4.15, 5.6],
-      [4.4, 6.2, 7.3, 8.4], [6.85, 13.6, 7.05, 8.2], [0, 2.0, 5.9, 9.05], [15.25, 16.15, 0.95, 9.25], [27.6, 29.3, -0.6, 1.3]],
+    [[-0.2, 14, -0.6, 0], [-0.15, 0, 0, 9], [0, 1.5, 0, 2.4], [2.3, 3.0, 0.5, 5.3], [4.45, 13.65, 1.55, 3.0], [4.45, 13.65, 4.15, 5.6],
+      [4.4, 6.2, 7.3, 8.4], [6.85, 13.6, 7.05, 8.2], [0, 2.0, 5.9, 9.05], [15.25, 16.15, 0.95, 9.25], [27.6, 29.3, -0.6, 1.3],
+      // toko tetangga di seberang jalan samping: dinding, rak, etalase, ban
+      [-9.6, -9.3, -0.6, 9.4], [-9.5, -4.6, 3.05, 3.35], [-9.5, -4.6, 6.25, 6.55],
+      [-9.4, -8.7, -0.3, 2.8], [-6.6, -5.9, -0.1, 1.9], [-9.4, -8.7, 3.5, 6.0], [-6.6, -5.9, 3.6, 5.4],
+      [-9.4, -8.6, 6.7, 9.2], [-7.3, -5.8, 7.2, 8.0],
+      [7.2, 8.8, 12.55, 13.3], [2.8, 3.4, 12.9, 13.5], [20.8, 21.4, 12.9, 13.5], [12.6, 14.4, 12.9, 13.4]],
     [[9.5, 14, 0, 3.6], [0, 2.0, 5.9, 9], [0, 2.0, 1.1, 4.45]],
     [[11.5, 13.7, 0.2, 2.3], [0, 2.0, 1.1, 4.45]],
   ];
@@ -187,8 +192,62 @@
       <path d="M90,-120 L140,-120 L140,-80 L90,-80 Z" fill="#C49A6C" ${S4}/><title>Sepeda ontel Nenek Lastri</title></g>`;
   }
 
+
+  /* ---------- toko tetangga (seberang jalan samping) ---------- */
+  const TOKO = [
+    { j0: -0.6, j1: 3.2, lantai: '#E3CFA8', dinding: '#E8B04A', nama: 'WARUNG BU IJAH', sub: 'Sembako · Jajanan · Es', warna: '#B23A3A' },
+    { j0: 3.2, j1: 6.4, lantai: '#D5DEE3', dinding: '#5FA8D3', nama: 'KONTER ABADI', sub: 'Pulsa · Kuota · Aksesoris', warna: '#1F4E79' },
+    { j0: 6.4, j1: 9.4, lantai: '#9AA0A8', dinding: '#8A8F96', nama: 'TAMBAL BAN', sub: 'Buka 24 Jam · Isi Angin', warna: '#2A2A30' },
+  ];
+  function tokoDasar() {
+    let s = '';
+    for (const t of TOKO) {
+      s += datar(-9.5, -4.75, t.j0, t.j1, 0, t.lantai, S3);
+      s += poli([[-9.5, t.j0, 0], [-9.5, t.j1, 0], [-9.5, t.j1, 900], [-9.5, t.j0, 900]], t.dinding);
+      s += poli([[-9.5, t.j0, 0], [-4.75, t.j0, 0], [-4.75, t.j0, 900], [-9.5, t.j0, 900]], shade(t.dinding, -0.15));
+      s += poli([[-9.5, t.j0, 900], [-4.75, t.j0, 900], [-4.75, t.j0 - 0.15, 900], [-9.65, t.j0 - 0.15, 900], [-9.65, t.j1, 900], [-9.5, t.j1, 900]], shade(t.dinding, -0.35));
+      const w = (t.j1 - t.j0 - 0.5) * 200;
+      s += `<g transform="${diJ(-9.5, t.j1 - 0.25, 860)}">${papan(0, 0, w, 190, T(w / 2, 92, t.nama, 66, '#FFFFFF') + T(w / 2, 154, t.sub, 36, PAL.kuning, 800), t.warna)}</g>`;
+    }
+    s += poli([[-9.5, 9.4, 0], [-4.75, 9.4, 0], [-4.75, 9.4, 900], [-9.5, 9.4, 900]], 'none', 'stroke="none"');
+    return s;
+  }
+  function tokoUrut() {
+    const o = [], add = (d, h) => o.push({ d, h });
+    const titik = (i0, i1, j0, j1, z, warna) => { let h = ''; for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) { const i = i0 + (i1 - i0) * (a + 0.5) / 3, j = j0 + (j1 - j0) * (b + 0.5) / 4; h += `<rect x="${n(X(i, j) - 16)}" y="${n(Y(i, j, z) - 34)}" width="32" height="34" rx="5" fill="${warna[(a + b) % warna.length]}" ${S3}/>`; } return h; };
+    // warung: rak penuh barang + meja kasir + toples
+    for (let q = 0; q < 3; q++) { const j0 = -0.3 + q * 1.03, j1 = j0 + 1.03; add(-9.05 + (j0 + j1) / 2, kotak(-9.4, -8.7, j0, j1, 0, 620, '#9C6A3F', { top: KMUDA }) + titik(-9.3, -8.8, j0, j1, 620, ['#D64541', '#F2B705', '#2F80ED', '#2F7D4F'])); }
+    for (let q = 0; q < 2; q++) { const j0 = -0.1 + q * 1.0, j1 = j0 + 1.0; add(-6.25 + (j0 + j1) / 2, kotak(-6.6, -5.9, j0, j1, 0, 300, KAYU, { top: KMUDA }) + (q ? `<g transform="translate(${n(X(-6.25, 1.4))},${n(Y(-6.25, 1.4, 300))})"><rect x="-34" y="-80" width="68" height="80" rx="12" fill="rgba(220,240,250,0.8)" ${S3}/><circle cx="-10" cy="-30" r="12" fill="#E8892B"/><circle cx="12" cy="-24" r="12" fill="#D9A24A"/></g>` : '')); }
+    // konter: etalase kaca + rak hp
+    for (let q = 0; q < 2; q++) { const j0 = 3.5 + q * 1.25, j1 = j0 + 1.25; add(-9.05 + (j0 + j1) / 2, kotak(-9.4, -8.7, j0, j1, 0, 560, '#E9EEF3') + titik(-9.3, -8.8, j0, j1, 560, ['#2A2A30', '#5B5F97', '#2F80ED'])); }
+    for (let q = 0; q < 2; q++) { const j0 = 3.6 + q * 0.9, j1 = j0 + 0.9; add(-6.25 + (j0 + j1) / 2, kotak(-6.6, -5.9, j0, j1, 0, 160, '#9AA3AD') + kotak(-6.55, -5.95, j0 + 0.05, j1 - 0.05, 160, 300, '#BFE6F5', { top: 'rgba(221,243,251,0.6)', kiri: 'rgba(191,230,245,0.6)', kanan: 'rgba(160,205,225,0.6)' })); }
+    // tambal ban: tumpukan ban, kompresor, motor yang lagi ditambal
+    for (const [i, j] of [[-9.0, 7.0], [-9.0, 7.9], [-9.0, 8.8]]) add(i + j, `<g transform="translate(${n(X(i, j))},${n(Y(i, j, 0))})">${[0, 1, 2, 3].map((k) => `<ellipse cx="0" cy="${-30 - k * 62}" rx="78" ry="34" fill="#1E1E22" ${S4}/><ellipse cx="0" cy="${-30 - k * 62}" rx="34" ry="14" fill="#55595F"/>`).join('')}</g>`);
+    add(-6.55 + 7.6, kotak(-7.3, -6.8, 7.25, 7.95, 0, 330, '#D64541') + `<path d="M${pt(-6.8, 7.6, 160)} Q${pt(-6.0, 8.6, 40)} ${pt(-5.6, 7.9, 0)}" fill="none" stroke="${INK}" stroke-width="8"/>`);
+    add(-6.1 + 8.4, motor(-6.1, 8.4, '#2F80ED', '', '').replace(/data-meja="[^"]*"/, '').replace(/<title>[^<]*<\/title>/, '<title>Motor lagi ditambal</title>').replace(/style="cursor:pointer"/, ''));
+    // gerobak martabak di trotoar seberang
+    add(8.0 + 12.95, `<g transform="translate(${n(X(8.0, 12.95))},${n(Y(8.0, 12.95, 0))})"><circle cx="-110" cy="-50" r="50" fill="#1E1E22" ${S4}/><circle cx="110" cy="-50" r="50" fill="#1E1E22" ${S4}/><rect x="-190" y="-330" width="380" height="250" rx="16" fill="#F2B705" ${S6}/><rect x="-170" y="-300" width="340" height="110" rx="10" fill="#FFF3C4" ${S4}/>${T(0, -228, 'MARTABAK', 54, '#B23A3A')}<rect x="-150" y="-470" width="300" height="140" rx="10" fill="rgba(220,240,250,0.7)" ${S4}/><path d="M-200,-470 L200,-470 L170,-540 L-170,-540 Z" fill="#B23A3A" ${S4}/></g>`);
+    // pohon + bangku di trotoar seberang
+    for (const [i, j] of [[3.1, 13.2], [21.1, 13.2]]) add(i + j, `<g transform="translate(${n(X(i, j))},${n(Y(i, j, 0))})"><rect x="-22" y="-360" width="44" height="360" fill="#6B4A2E" ${S4}/><circle cx="0" cy="-470" r="170" fill="#2F7D4F" ${S6}/><circle cx="-90" cy="-380" r="110" fill="#3B8F5C" ${S4}/><circle cx="100" cy="-400" r="120" fill="#3B8F5C" ${S4}/></g>`);
+    add(13.5 + 13.15, kotak(12.6, 14.4, 12.95, 13.35, 110, 160, KMUDA) + kotak(12.7, 12.85, 13.05, 13.25, 0, 110, KTUA) + kotak(14.15, 14.3, 13.05, 13.25, 0, 110, KTUA));
+    return o;
+  }
+  function tokoAtas() {
+    let s = '';
+    for (const t of TOKO) {
+      const pts = [[-4.75, t.j0, 980], [-4.75, t.j1, 980], [-4.75, t.j1, 900], [-4.75, t.j0, 900]];
+      s += poli(pts, '#F4E6CC');
+      const k = Math.round((t.j1 - t.j0) * 2);
+      for (let q = 0; q < k; q += 2) { const a = t.j0 + (t.j1 - t.j0) * q / k, b = t.j0 + (t.j1 - t.j0) * (q + 1) / k; s += poli([[-4.75, a, 980], [-4.75, b, 980], [-4.75, b, 900], [-4.75, a, 900]], t.warna, 'stroke="none"'); }
+      s += poli(pts, 'none');
+      s += lampu(-7.2, (t.j0 + t.j1) / 2, 760, 900);
+    }
+    return s;
+  }
+  function tokoGlow() { return TOKO.map((t) => glow(-7.2, (t.j0 + t.j1) / 2, 740, 300)).join(''); }
+
   // langit, kota, matahari/bulan (paling belakang)
-  const BX0 = -3200, BX1 = 6400, BY0 = -3900, BY1 = 4400;
+  const BX0 = -5000, BX1 = 6400, BY0 = -3900, BY1 = 4700;
   function langit() {
     let s = `<defs><linearGradient id="dLangit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset="1" style="stop-color:var(--l2)"/></linearGradient></defs>`;
     s += `<rect x="${BX0}" y="${BY0}" width="${BX1 - BX0}" height="${BY1 - BY0}" fill="url(#dLangit)"/>`;
@@ -197,7 +256,7 @@
     s += `<g class="bulan"><circle cx="4300" cy="500" r="150" fill="#FFF6D8"/><circle cx="4370" cy="460" r="135" fill="var(--l1)"/></g>`;
     s += `<g class="matahari"><circle cx="4300" cy="500" r="170" fill="#FFD36B" ${S6}/></g>`;
     let kota = '';
-    for (let q = 0; q < 34; q++) {
+    for (let q = 0; q < 40; q++) {
       const x = BX0 + q * 290, h = 700 + ((q * 263) % 1100), bawah = 1500;
       kota += `<rect x="${x}" y="${bawah - h}" width="${240 + (q % 3) * 40}" height="${h}" fill="var(--kota)"/>`;
       for (let w = 0; w < 6; w++) kota += `<rect class="jendela" x="${x + 40 + (w % 2) * 110}" y="${bawah - h + 80 + Math.floor(w / 2) * 170}" width="60" height="80" fill="#FFD36B"/>`;
@@ -209,9 +268,15 @@
   // lantai 0: jalan, parkiran, teras, lantai warkop, dinding
   function dasar0() {
     let s = '';
-    s += datar(-3, 31, 9.6, 12.4, 0, '#2B2F36', 'stroke="none"');
-    s += `<path d="M${pt(-3, 11, 0)} L${pt(31, 11, 0)}" stroke="${PAL.kuning}" stroke-width="14" stroke-dasharray="130 110"/>`;
-    s += datar(-0.5, 31, 9.0, 9.6, 0, '#8D939C', S3);
+    s += datar(-10, 31.5, 9.6, 12.4, 0, '#2B2F36', 'stroke="none"');
+    s += datar(-4.2, -0.2, -0.6, 9.6, 0, '#30343B', 'stroke="none"');
+    s += `<path d="M${pt(-10, 11, 0)} L${pt(31.5, 11, 0)}" stroke="${PAL.kuning}" stroke-width="14" stroke-dasharray="130 110"/>`;
+    s += `<path d="M${pt(-2.2, -0.6, 0)} L${pt(-2.2, 9.6, 0)}" stroke="#E9EDF2" stroke-width="12" stroke-dasharray="110 110" stroke-opacity="0.7"/>`;
+    for (let q = 0; q < 7; q++) s += datar(-3.9 + q * 0.5, -3.65 + q * 0.5, 9.75, 10.95, 0, '#E9EDF2', 'stroke="none" fill-opacity="0.8"');
+    s += datar(-10, 31.5, 12.4, 13.6, 0, '#8D939C', S3);
+    s += datar(-4.2, 31, 9.0, 9.6, 0, '#8D939C', S3);
+    s += datar(-4.75, -4.2, -0.6, 9.0, 0, '#A3A9B1', S3);
+    s += tokoDasar();
     s += datar(17, 31, -0.6, 9.0, 0, '#4A4F58', S3);
     for (let no = 1; no <= 50; no++) {
       const p = slotMotor(no);
@@ -257,18 +322,19 @@
     add(28.45 + 0.35, kotak(27.7, 29.2, -0.5, 1.2, 0, 600, '#E9EEF3') + kotak(27.6, 29.3, -0.6, 1.3, 600, 660, '#1F2A44') +
       `<g transform="${diI(27.75, 1.2, 560)}"><rect x="30" y="0" width="220" height="70" rx="10" fill="#1F2A44" ${S4}/>${T(140, 52, 'POS', 46, '#FFFFFF')}<rect x="60" y="110" width="160" height="150" fill="#9FD3F0" ${S4}/><rect class="jendela" x="60" y="110" width="160" height="150" fill="#FFD36B" fill-opacity="0.5"/></g>`);
     // pot tanaman teras
+    o.push(...tokoUrut());
     for (const [i, j] of [[14.4, 0.0], [16.7, 8.6]]) add(i + j, `<g transform="translate(${n(X(i, j))},${n(Y(i, j, 0))})"><path d="M-50,0 L-60,-90 L60,-90 L50,0 Z" fill="#B5523A" ${S4}/><path d="M0,-90 Q-80,-200 -40,-260 M0,-90 Q10,-240 30,-290 M0,-90 Q70,-190 80,-240" fill="none" stroke="#2F7D4F" stroke-width="26" stroke-linecap="round"/></g>`);
     return o;
   }
   function atas0() {
     let s = '';
     for (const [i, j] of [[6.0, 3.3], [9.2, 3.3], [12.4, 3.3], [6.0, 6.3], [9.2, 6.3], [12.4, 6.3], [3.8, 2.2]]) s += lampu(i, j, 880, WH);
-    return s;
+    return s + tokoAtas();
   }
   function glow0() {
     let s = '';
     for (const [i, j] of [[6.0, 3.3], [9.2, 3.3], [12.4, 3.3], [6.0, 6.3], [9.2, 6.3], [12.4, 6.3], [3.8, 2.2]]) s += glow(i, j, 860, 260);
-    s += glow(28.4, 1.4, 500, 420);
+    s += glow(28.4, 1.4, 500, 420) + tokoGlow();
     return s;
   }
 
@@ -464,6 +530,11 @@
     komar: ['Kopi signature, Kak?', 'Ini bukan sachet, ini seni.', 'Latte art-nya lagi belajar.'],
     bimo: ['Motor aman, saya jaga.', 'Helmnya jangan ditinggal ya.', 'Parkir yang rapi, Mas!'],
     kucing: ['Miaw.', 'Mrrr...', 'Zzz...'],
+    ijah: ['Mau beli apa, Nak?', 'Es teh plastik dua ribu.', 'Kopi sachet abis, beli di warkop sebelah aja.'],
+    konter: ['Pulsa berapa, Kak?', 'Kuota lagi promo nih.', 'Casing HP-nya mau yang mana?'],
+    tambal: ['Bocor halus, Mas.', 'Lima belas menit beres.', 'Sambil nunggu, ngopi dulu di seberang.'],
+    martabak: ['Manis apa telor?', 'Martabak keju cokelat, best seller.', 'Antre dulu ya, Kak.'],
+    warga: ['Sore, Mas!', 'Warkopnya rame ya.', 'Numpang lewat.'],
   };
   const NPC = {};
   const RUMAH_ASEP = [3.75, 3.6];
@@ -482,7 +553,13 @@
       } else rencana(a, RUMAH_ASEP[0], RUMAH_ASEP[1], 0);
       a.wait = 1.6;
     };
-    rencana(NPC.sinta, 3.75, 6.3, 0); rencana(NPC.bimo, 28.6, 10.2, 0); NPC.asep.tiba(NPC.asep);
+    NPC.ijah = buatAktor({ key: siapkanFrame('npc-ijah', { preset: 'lastri', headColor: '#3B7A57', topColor: '#E8892B', acc: [], prop: 'none', wrinkles: false, hair: '#2B1D14', pose: 'auto' }), i: -7.3, j: 0.9, npc: 'ijah' });
+    NPC.konter = buatAktor({ key: siapkanFrame('npc-konter', { preset: 'nongkrong', topColor: '#2F80ED', pose: 'auto' }), i: -7.3, j: 4.5, npc: 'konter' });
+    NPC.tambal = buatAktor({ key: siapkanFrame('npc-tambal', { preset: 'mancing', prop: 'none', pose: 'auto' }), i: -5.5, j: 8.9, npc: 'tambal' });
+    NPC.martabak = buatAktor({ key: siapkanFrame('npc-martabak', { preset: 'anak_kos', pose: 'auto' }), i: 8.0, j: 12.6, npc: 'martabak' });
+    NPC.warga = buatAktor({ key: siapkanFrame('npc-warga', { preset: 'santri', pose: 'auto' }), i: -3.0, j: 13.0, npc: 'warga', speed: 1.1 });
+    NPC.warga.tiba = (a) => { rencana(a, a.i > 10 ? -3.0 : 29.5, 13.0, 0); a.wait = 3 + Math.random() * 4; };
+    rencana(NPC.sinta, 3.75, 6.3, 0); rencana(NPC.bimo, 28.6, 10.2, 0); NPC.asep.tiba(NPC.asep); rencana(NPC.warga, 29.5, 13.0, 0);
   }
   let modeKucing = '';
   function renderKucing(mode) { if (mode === modeKucing) return; modeKucing = mode; renderPelanggan(); }
@@ -514,9 +591,15 @@
     if (aku && avAku === h) return false;
     avAku = h;
     const key = siapkanFrame('me' + h, opsiDariAvatar(av));
-    if (!aku) aku = buatAktor({ key, i: 14.6, j: 8.7, label: 'Kamu', labelBg: PAL.kuning, cls: 'aku' });
+    if (!aku) aku = buatAktor({ key, i: 14.6, j: 8.7, label: namaLabel(), labelBg: PAL.kuning, cls: 'aku' });
     else gantiKarakter(aku, key);
     return true;
+  }
+  function namaLabel() { const u = window.WS_NAMA && window.WS_NAMA.get(); return u ? '@' + u.slice(0, 18) : 'Kamu'; }
+  function gantiLabel(a, teks) {
+    const g = a.el.querySelector('.label'); if (!g) return;
+    g.querySelector('text').textContent = teks;
+    const r = g.querySelector('rect'); r.setAttribute('x', -(teks.length * 17 + 24)); r.setAttribute('width', teks.length * 34 + 48);
   }
   let lantaiTampil = -1;
   function aturTampil() {
@@ -604,8 +687,7 @@
       const q = dariLayar(p); if (q) jalanKe(q.i, q.j, q.f);
     });
     svg.addEventListener('wheel', (e) => {
-      const penuh = wrap.classList.contains('penuh');
-      if (e.ctrlKey || (penuh && Math.abs(e.deltaY) >= Math.abs(e.deltaX))) { e.preventDefault(); aturZoom(zoomMau * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); return; }
+      if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { e.preventDefault(); aturZoom(zoomMau * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); return; }
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); if (!bebasKam) { bebasKam = { x: kam.x, y: kam.y }; tombolIkut(); } bebasKam.x += e.deltaX * skala(); }
     }, { passive: false });
     for (const b of document.querySelectorAll('[data-zoom]')) b.addEventListener('click', () => aturZoom(zoomMau * (b.dataset.zoom === 'masuk' ? 1.25 : 0.8)));
@@ -624,7 +706,8 @@
     $('zonaChip').innerHTML = ZONA.map(([nm, i, j, f]) => `<button type="button" data-zi="${i}" data-zj="${j}" data-zf="${f}">${nm}</button>`).join('');
     $('zonaChip').addEventListener('click', (e) => { const b = e.target.closest('[data-zi]'); if (b) jalanKe(+b.dataset.zi, +b.dataset.zj, +b.dataset.zf); });
     document.addEventListener('keydown', (e) => {
-      if (!wrap.classList.contains('penuh') && document.activeElement !== svg) return;
+      const tg = e.target; if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+      if (!$('lembar').hidden || !$('panel').hidden || !$('sambut').hidden) return;
       const m = { ArrowLeft: [-1.1, 1.1], ArrowRight: [1.1, -1.1], ArrowUp: [-1.1, -1.1], ArrowDown: [1.1, 1.1] }[e.key];
       if (m) jalanKe(aku.i + m[0], aku.j + m[1], aku.f);
       else if (e.key === 'PageUp') jalanKe(aku.i, aku.j, aku.f + 1); else if (e.key === 'PageDown') jalanKe(aku.i, aku.j, aku.f - 1);
@@ -765,6 +848,7 @@
       if (document.hidden) { matikan(); sembunyiSejak = Date.now(); setTimeout(() => { if (document.hidden && Date.now() - sembunyiSejak >= 110000) hentikanRealtime(); }, 120000); }
       else { nyalakan(); if (!chan) mulaiRealtime(); }
     });
+    document.addEventListener('ws:nama', () => { if (aku) gantiLabel(aku, namaLabel()); });
     document.addEventListener('ws:data', () => { renderPelanggan(); if (pasangAku()) trackAku(true); if (!chan) mulaiRealtime(); });
     tulisOnline(); nyalakan();
     if (window.WS_APP && window.WS_APP.S.peta) { renderPelanggan(); mulaiRealtime(); }
